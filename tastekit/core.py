@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import picklog, prompts, tastefile
+from . import picklog, prompts, targets as targets_mod, tastefile
 from .client import GrokClient
 from .lint import lint_prompt
 
@@ -38,11 +38,12 @@ def parse_json(text: str) -> Dict[str, Any]:
 
 
 # ---------------- check ----------------
-def build_check_user(prompt: str, taste_text: str, lint: Dict[str, Any]) -> str:
+def build_check_user(prompt: str, taste_text: str, lint: Dict[str, Any], target=None) -> str:
     findings = lint["findings"]
     lint_text = "\n".join(f"- {f['kind']}: {f['detail']}" for f in findings) or "- none"
+    target_line = f"TARGET MODEL: {target.label}\n\n" if target is not None else ""
     return (
-        f"TASTE FILE\n----------\n{tastefile.clean_for_model(taste_text)}\n"
+        f"{target_line}TASTE FILE\n----------\n{tastefile.clean_for_model(taste_text)}\n"
         f"PROMPT TO CHECK\n---------------\n{prompt.strip()}\n\n"
         f"LOCAL CHECK FINDINGS (facts found by code; treat as true)\n{lint_text}\n"
     )
@@ -71,17 +72,22 @@ def score_report(scores: Dict[str, Any], pass_line: int = DEFAULT_PASS_LINE) -> 
     }
 
 
-def run_check(client: GrokClient, prompt: str, taste_text: str, pass_line: int = DEFAULT_PASS_LINE) -> Dict[str, Any]:
-    lint = lint_prompt(prompt, taste_text)
-    raw = client.chat(prompts.CHECK_SYSTEM, build_check_user(prompt, taste_text, lint))
+def run_check(
+    client: GrokClient, prompt: str, taste_text: str, pass_line: int = DEFAULT_PASS_LINE, target=None
+) -> Dict[str, Any]:
+    lint = lint_prompt(prompt, taste_text, target)
+    raw = client.chat(prompts.check_system(target), build_check_user(prompt, taste_text, lint, target))
     data = parse_json(raw)
     rewritten = str(data.get("rewritten_prompt", "")).strip()
+    if target is not None and target.params == "suffix" and rewritten:
+        rewritten = targets_mod.normalize_params(rewritten, prompt)
     return {
+        "target": target.name if target is not None else None,
         "report": score_report(data.get("scores") or {}, pass_line),
         "broken_rules": [b for b in (data.get("broken_rules") or []) if isinstance(b, dict)],
         "local_findings": lint["findings"],
         "rewritten_prompt": rewritten,
-        "rewrite_findings": lint_prompt(rewritten, taste_text)["findings"] if rewritten else [],
+        "rewrite_findings": lint_prompt(rewritten, taste_text, target)["findings"] if rewritten else [],
     }
 
 
@@ -97,8 +103,10 @@ def build_learn_user(before: str, after: str, note: str, taste_text: str) -> str
     return "\n\n".join(parts) + "\n"
 
 
-def run_learn(client: GrokClient, before: str, after: str, note: str, taste_text: str) -> Dict[str, Any]:
-    raw = client.chat(prompts.LEARN_SYSTEM, build_learn_user(before, after, note, taste_text))
+def run_learn(
+    client: GrokClient, before: str, after: str, note: str, taste_text: str, target=None
+) -> Dict[str, Any]:
+    raw = client.chat(prompts.learn_system(target), build_learn_user(before, after, note, taste_text))
     data = parse_json(raw)
     proposals = [p for p in (data.get("proposals") or []) if isinstance(p, dict)]
     return {"proposals": proposals, "skipped": [s for s in (data.get("skipped") or []) if isinstance(s, dict)]}

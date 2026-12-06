@@ -1,4 +1,4 @@
-"""Command line: tastekit init | lint | check | learn | imagine"""
+"""Command line: tastekit init | targets | lint | check | learn | imagine"""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import List, Optional
 
-from . import __version__, core, picklog, tastefile
+from . import __version__, core, picklog, targets, tastefile
 from .client import ApiError, GrokClient, MissingKey
 from .lint import lint_prompt
 
@@ -33,6 +33,12 @@ def _read_taste(path: str) -> str:
     if not p.exists():
         raise SystemExit(f"Taste file not found: {path}. Make one with: tastekit init")
     return p.read_text(encoding="utf-8")
+
+
+def _target(args, taste_text: str = "", fallback: str = targets.DEFAULT_TARGET, use_taste: bool = True):
+    """--target wins, then the taste file's `Target:` line, then the fallback."""
+    name = getattr(args, "target", None) or (targets.declared_target(taste_text) if use_taste else None) or fallback
+    return targets.load_target(name)
 
 
 def _client(args) -> GrokClient:
@@ -72,10 +78,20 @@ def cmd_init(args) -> int:
     return 0
 
 
+def cmd_targets(args) -> int:
+    for name in targets.available():
+        t = targets.load_target(name)
+        mark = " (default)" if name == targets.DEFAULT_TARGET else ""
+        print(f"  {name:<13} {t.label}{mark}")
+    return 0
+
+
 def cmd_lint(args) -> int:
     prompt = _text_arg(args.prompt)
     taste = _read_taste(args.taste) if args.taste else ""
-    res = lint_prompt(prompt, taste)
+    target = _target(args, taste)
+    res = lint_prompt(prompt, taste, target)
+    print(f"Target: {target.label}")
     print(f"{res['word_count']} words, {res['sentence_count']} sentences")
     _print_findings("Local findings:", res["findings"])
     return 1 if res["findings"] else 0
@@ -87,18 +103,23 @@ def cmd_check(args) -> int:
         print("Give a prompt, @file, or - for stdin.", file=sys.stderr)
         return 2
     taste = _read_taste(args.taste)
+    target = _target(args, taste)
     client = _client(args)
     if args.dry_run:
-        lint = lint_prompt(prompt, taste)
+        lint = lint_prompt(prompt, taste, target)
+        print(f"Target: {target.label}")
         _print_findings("Local findings (computed offline):", lint["findings"])
         print()
-        _show_request(client.chat_request(core.prompts.CHECK_SYSTEM, core.build_check_user(prompt, taste, lint)))
+        _show_request(
+            client.chat_request(core.prompts.check_system(target), core.build_check_user(prompt, taste, lint, target))
+        )
         return 0
-    result = core.run_check(client, prompt, taste, args.pass_line)
+    result = core.run_check(client, prompt, taste, args.pass_line, target)
     if args.json:
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0 if result["report"]["passed"] else 1
     rep = result["report"]
+    print(f"TARGET  {target.label}\n")
     print("SCORES")
     for r in rep["rows"]:
         print(f"  {r['dimension']:<13} {r['score']:>2}/10  {r['note']}")
@@ -130,13 +151,16 @@ def cmd_learn(args) -> int:
         return 2
     taste_path = Path(args.taste)
     taste = _read_taste(args.taste)
+    target = _target(args, taste)
     log_path = Path(args.log) if args.log else taste_path.parent / "PICK-LOG.md"
     client = _client(args)
     if args.dry_run:
-        _show_request(client.chat_request(core.prompts.LEARN_SYSTEM, core.build_learn_user(before, after, note, taste)))
+        _show_request(
+            client.chat_request(core.prompts.learn_system(target), core.build_learn_user(before, after, note, taste))
+        )
         print(f"\nWould log to: {log_path}\nWould write taste file: {'yes (--apply)' if args.apply else 'no (no --apply)'}")
         return 0
-    result = core.run_learn(client, before, after, note, taste)
+    result = core.run_learn(client, before, after, note, taste, target)
     proposals = core.annotate_repeats(result["proposals"], note, log_path)
     new_text, applied, skipped = tastefile.apply_proposals(taste, proposals)
 
@@ -189,14 +213,18 @@ def cmd_imagine(args) -> int:
     client = _client(args)
     if args.taste and not args.raw:
         taste = _read_taste(args.taste)
+        # imagine always sends to Grok Imagine, so it uses that profile unless --target says otherwise.
+        target = _target(args, taste, fallback="grok-imagine", use_taste=False)
         if args.dry_run:
-            lint = lint_prompt(prompt, taste)
+            lint = lint_prompt(prompt, taste, target)
             print("Step 1 of 2: the check request (the image prompt will be the rewrite it returns)\n")
-            _show_request(client.chat_request(core.prompts.CHECK_SYSTEM, core.build_check_user(prompt, taste, lint)))
+            _show_request(
+                client.chat_request(core.prompts.check_system(target), core.build_check_user(prompt, taste, lint, target))
+            )
             print("\nStep 2 of 2: the image request\n")
             _show_request(client.image_request("<rewritten prompt from step 1>", args.aspect_ratio))
             return 0
-        result = core.run_check(client, prompt, taste)
+        result = core.run_check(client, prompt, taste, target=target)
         prompt = result["rewritten_prompt"] or prompt
         print(f"Using rewritten prompt ({result['report']['total']}/{result['report']['max']} before rewrite):\n{prompt}\n")
     elif args.dry_run:
@@ -223,7 +251,7 @@ def cmd_imagine(args) -> int:
 
 # ---------- parser ----------
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="tastekit", description="A self-improving taste kit for image prompts, built on the xAI Grok API.")
+    p = argparse.ArgumentParser(prog="tastekit", description="Check image prompts against your taste file and rewrite them for any image model. Grok (xAI API) is the judge.")
     p.add_argument("--version", action="version", version=f"teach-my-taste {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -232,15 +260,20 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--model", help="chat model id (default grok-4.7, or env TASTEKIT_MODEL)")
         sp.add_argument("--base-url", help="API base URL (default https://api.x.ai/v1, or env XAI_BASE_URL)")
         sp.add_argument("--dry-run", action="store_true", help="show the exact request; send nothing, write nothing")
+        sp.add_argument("--target", help="image model to write for (see `tastekit targets`; default: the taste file's Target line, else generic)")
 
     sp = sub.add_parser("init", help="copy the blank taste-file template")
     sp.add_argument("--out", default="my-taste.md")
     sp.add_argument("--force", action="store_true")
     sp.set_defaults(fn=cmd_init)
 
+    sp = sub.add_parser("targets", help="list the image models with a profile")
+    sp.set_defaults(fn=cmd_targets)
+
     sp = sub.add_parser("lint", help="offline checks only: negatives, leave-out items, either-or, long sentences")
     sp.add_argument("prompt", help="prompt text, @file, or - for stdin")
     sp.add_argument("--taste", help="taste file (adds the leave-out list check)")
+    sp.add_argument("--target", help="image model to write for (see `tastekit targets`)")
     sp.set_defaults(fn=cmd_lint)
 
     sp = sub.add_parser("check", help="score a prompt against a taste file and rewrite it")
@@ -275,6 +308,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         return args.fn(args)
+    except targets.UnknownTarget as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     except MissingKey as exc:
         print(f"Error: {exc}\nTip: add --dry-run to see the request without a key.", file=sys.stderr)
         return 2

@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from typing import Dict, List
 
+from . import targets as targets_mod
 from .tastefile import leave_out_items
 
 NEGATIVE_RE = re.compile(
@@ -35,9 +36,39 @@ def _norm(text: str) -> str:
     return " " + " ".join(_stem(w) for w in words) + " "
 
 
-def lint_prompt(prompt: str, taste_text: str = "") -> Dict[str, object]:
-    """Return {"findings": [{"kind","detail"}], "word_count": n, "sentence_count": n}."""
+def lint_prompt(prompt: str, taste_text: str = "", target=None) -> Dict[str, object]:
+    """Return {"findings": [{"kind","detail"}], "word_count": n, "sentence_count": n}.
+
+    `target` is a tastekit.targets.Target or None. With a target, trailing --parameters are
+    separated from the description before the checks run, and target rules are added.
+    """
     findings: List[Dict[str, str]] = []
+    if target is not None:
+        body, params, misplaced = targets_mod.split_params(prompt)
+        if params and target.params == "none":
+            findings.append(
+                {
+                    "kind": "param-syntax",
+                    "detail": f'"{params[0]}" is parameter syntax. {target.label} does not read it; set it in the tool.',
+                }
+            )
+        if params and target.params == "suffix" and misplaced:
+            findings.append(
+                {
+                    "kind": "param-placement",
+                    "detail": f"parameters ({' '.join(params)}) must come last, after all description text",
+                }
+            )
+        if target.warm_words == "flag":
+            m = targets_mod.WARM_RE.search(body)
+            if m:
+                findings.append(
+                    {
+                        "kind": "warm-cast",
+                        "detail": f'"{m.group(0)}" can cast yellow {"in some image models" if target.name == "generic" else "on " + target.label}; describe the visible effect of the light',
+                    }
+                )
+        prompt = body
     for s in _sentences(prompt):
         m = NEGATIVE_RE.search(s)
         if m:
@@ -64,7 +95,8 @@ def lint_prompt(prompt: str, taste_text: str = "") -> Dict[str, object]:
     sentences = _sentences(prompt)
     if len(words) > 140:
         findings.append({"kind": "too-long", "detail": f"{len(words)} words; aim for 50 to 100"})
-    long_ones = [s for s in sentences if len(s.split()) > 28]
+    phrase_style = target is not None and target.phrases
+    long_ones = [] if phrase_style else [s for s in sentences if len(s.split()) > 28]
     for s in long_ones[:2]:
         findings.append({"kind": "multi-fact-sentence", "detail": f"{len(s.split())} words in one sentence: {s[:80]}..."})
     return {"findings": findings, "word_count": len(words), "sentence_count": len(sentences)}

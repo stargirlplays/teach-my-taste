@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "teach-my-taste"
 version = "0.1.0"
-description = "A self-improving taste kit for image prompts, built on the xAI Grok API."
+description = "Check image prompts against your taste file and rewrite them for any image model. Agent skill and CLI, with Grok as the judge."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }

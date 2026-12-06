@@ -49,3 +49,40 @@ If given a before prompt and an after prompt, the differences are the correction
 Reply with one JSON object and nothing else:
 {{"proposals": [{{"action": "add|change|remove", "section": "title of an existing section, e.g. Palette rules", "old": "exact existing rule text or null", "new": "the rule or null", "why": "reason", "inferred_why": false, "user_words": "what the creator said or changed"}}],
  "skipped": [{{"what": "...", "why": "..."}}]}}"""
+
+
+def target_block(target) -> str:
+    """Extra system text for a target model profile (a tastekit.targets.Target)."""
+    if target.params == "suffix":
+        params = (
+            "Parameters are tokens that start with --. Keep every parameter the creator wrote, unchanged and in the same "
+            "order, at the very end of the prompt after all description text, one space before the dashes, with no "
+            "punctuation after them. Never place a parameter inside the description."
+        )
+    else:
+        params = "Write plain text only. Do not add parameter flags or any model-specific syntax."
+    return f"""
+
+TARGET MODEL: {target.label}
+The rewritten_prompt must be paste-ready for this model. Follow the profile below.
+- Fixed craft rules 1 to 3 win over the profile if they disagree.
+- Score the profile's wording rules inside taste_fit. When a prompt breaks one, add a broken_rules entry whose rule starts with "target:".
+- Length for this target is {target.length}. This replaces the 50 to 100 word guide above.
+- {params}
+- Output the prompt only, with no label, quotes or commentary.
+
+PROFILE
+{target.text}"""
+
+
+def check_system(target=None) -> str:
+    return CHECK_SYSTEM if target is None else CHECK_SYSTEM + target_block(target)
+
+
+def learn_system(target=None) -> str:
+    if target is None:
+        return LEARN_SYSTEM
+    return LEARN_SYSTEM + (
+        f"\n\nTARGET MODEL: {target.label}. If the correction is caused by this one model's quirk, start the rule with "
+        f"[{target.label}]. Otherwise write rules that hold for any model."
+    )

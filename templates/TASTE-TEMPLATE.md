@@ -16,6 +16,7 @@ How to use this file
 - Use: <fill in: where the image ends up, e.g. product listing, template background, social post>
 - Audience: <fill in: who looks at it>
 - One light story and one palette per image set: <fill in: yes, or your exception>
+- Target: <fill in: the image model you write for. One of generic, gpt-image, nano-banana, firefly, seedream, midjourney, flux, ideogram, grok-imagine. Delete this line to use generic.>
 
 ## 1. Core line
 <!-- Two or three sentences. The feeling every image should have, and the opposite you reject. -->

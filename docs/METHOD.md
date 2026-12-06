@@ -1,10 +1,10 @@
 # The method
 
-teach-my-taste rests on one claim: **taste you only say out loud gets lost, and taste you write as checkable rules compounds.**
+A taste file is a set of checkable rules. `check` scores prompts against it and rewrites them for the image model you name. `learn` proposes updates from corrections you approve.
 
 ## 1. Start with the brief
 
-Every taste file begins with section 0: what you make, who it is for, and where it is used. A prompt that fits the use (copy space for a template backdrop, a clear hero for a listing) beats a prettier prompt that doesn't.
+Every taste file begins with section 0: what you make, who it is for, and where it is used. `taste_fit` includes whether the prompt serves that use, such as copy space for a template backdrop or a clear hero for a listing.
 
 ## 2. Write prompts a photographer could shoot
 
@@ -27,11 +27,11 @@ Taste rules win over the kit's defaults on taste. Craft rules 1 to 3 always appl
 
 ## 4. Check in code where you can
 
-A sentence in a long file gets skipped. A check that runs every time does not. So `lint` finds, with no model: negative words, either-or choices, story and reason words, unnamed colors, over-long sentences, and anything on your leave-out list. `check` adds those findings to the model's request as facts, then runs the same checks on the rewrite and warns if it still breaks them.
+`lint` runs in code on every prompt: negative words, either-or choices, story and reason words, unnamed colors, over-long sentences, and anything on your leave-out list. `check` adds those findings to the model's request as facts, then runs the same checks on the rewrite and warns if it still breaks them.
 
 ## 5. Learn from corrections
 
-A correction is taste the system did not have. The `learn` command turns it into a rule, under these constraints:
+The `learn` command turns a correction into a proposed rule, under these constraints:
 
 1. Every rule traces to your words or your edit.
 2. A reason you did not give is marked *inferred* until you confirm it.
@@ -42,4 +42,14 @@ A correction is taste the system did not have. The `learn` command turns it into
 
 ## 6. Keep the file short
 
-When a new rule replaces an old one on the same point, delete the old line. A taste file that only grows becomes a file the model skims.
+When a new rule replaces an old one on the same point, delete the old line. A taste file that only grows is one the model may skim.
+
+## 7. Write for the model that will read it
+
+Taste is yours and stays the same across models. Wording is not. Each image model reads prompts a little differently, so each has a profile in `targets/`: how it reads a prompt, wording rules, and the vendor docs the rules come from.
+
+- `check` scores the profile's wording rules inside `taste_fit` and returns a rewrite that is ready to paste into that model.
+- Craft rules 1 to 3 outrank a profile. If a vendor suggests mood words, the rewrite still names what a camera sees.
+- Midjourney parameters (`--ar`, `--style raw`, `--sref`) are never reworded. They stay unchanged, at the end.
+- Set the model per command with `--target`, or once in the taste file with a `Target:` line. The default is `generic`.
+- A profile marks anything it could not verify as `[TBD]`.
