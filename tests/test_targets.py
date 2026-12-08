@@ -4,7 +4,7 @@ import unittest
 from tests.helpers import ROOT, TEMPLATE
 
 TARGETS = ROOT / "targets"
-README = ROOT / "README.md"
+HOW = ROOT / "docs" / "HOW-IT-WORKS.md"
 EXPECTED = ["generic", "gpt-image", "nano-banana", "firefly", "seedream", "midjourney", "flux", "ideogram", "grok-imagine"]
 
 
@@ -28,7 +28,7 @@ class ProfileFiles(unittest.TestCase):
         self.assertEqual(sorted(p.stem for p in TARGETS.glob("*.md")), sorted(EXPECTED))
 
     def test_readme_targets_table_lists_every_profile_in_display_order(self):
-        text = README.read_text(encoding="utf-8")
+        text = HOW.read_text(encoding="utf-8")
         section = re.search(r"^## Targets\s*$(.*?)(?=^##\s|\Z)", text, re.S | re.M).group(1)
         rows = re.findall(r"^\|\s*(?:\[)?`([a-z0-9-]+)`", section, re.M)
         self.assertEqual(rows, EXPECTED)

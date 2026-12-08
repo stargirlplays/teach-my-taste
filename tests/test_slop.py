@@ -8,6 +8,7 @@ from tests.helpers import ROOT
 SKILL = ROOT / "skill" / "unslop-my-image-prompt"
 DOC = ROOT / "docs" / "SLOP-DEFAULTS.md"
 COPY = SKILL / "references" / "SLOP-DEFAULTS.md"
+HOW = ROOT / "docs" / "HOW-IT-WORKS.md"
 README = ROOT / "README.md"
 PATTERNS = [
     "Default people",
@@ -50,7 +51,7 @@ class SlopReference(unittest.TestCase):
         self.assertIn("asks for by name is not a hit", text)
 
     def test_credit_is_in_the_reference_and_readme(self):
-        for text in (DOC.read_text(), README.read_text()):
+        for text in (DOC.read_text(), HOW.read_text(), README.read_text()):
             self.assertIn("https://github.com/heydamir/unslop", text)
             self.assertIn("Damir Sokolovsky", text)
             self.assertIn("CC BY 4.0", text)
@@ -78,7 +79,7 @@ class SkillWiring(unittest.TestCase):
         self.assertIn("never another stock item", text)
 
     def test_readme_example_shows_slop_hits_and_labels_itself(self):
-        text = README.read_text()
+        text = HOW.read_text()
         self.assertIn("example output, not a recorded run", text)
         self.assertIn("SLOP HITS", text)
         self.assertIn("elevated", text)
@@ -88,7 +89,7 @@ class SkillWiring(unittest.TestCase):
         self.assertGreaterEqual(len(hits), 3)
 
     def test_readme_scores_add_up(self):
-        text = README.read_text()
+        text = HOW.read_text()
         scores = [int(n) for n in re.findall(r"(?m)^  (?:camera_only|one_fact|no_negatives|light_effect|no_defaults|taste_fit)\s+(\d+)/10", text)]
         self.assertEqual(len(scores), 6)
         total = re.search(r"total (\d+)/60, pass line 42", text)

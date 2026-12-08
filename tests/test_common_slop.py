@@ -9,6 +9,7 @@ SKILL = ROOT / "skill" / "unslop-my-image-prompt"
 DOC = ROOT / "docs" / "COMMON-SLOP.md"
 COPY = SKILL / "references" / "COMMON-SLOP.md"
 README = ROOT / "README.md"
+HOW = ROOT / "docs" / "HOW-IT-WORKS.md"
 BANNED = ["elevate", "game-changer", "gatekeep", "quietly"]
 MAX_LINES = 60
 MAX_WORDS = 900
@@ -54,20 +55,33 @@ class NoTasteFilePath(unittest.TestCase):
         self.assertIn("35 or more of 50", text)
         self.assertIn("offer `references/TASTE-TEMPLATE.md`", text)
 
-    def test_readme_leads_quick_start_with_paste_a_prompt(self):
+    def test_readme_opens_with_one_plain_promise(self):
         readme = README.read_text()
-        quick = re.search(r"(?ms)^## Quick start\n(.*?)(?=^## )", readme).group(1)
-        self.assertIn("Paste a prompt, get a fix.", quick)
-        self.assertLess(quick.index("Paste a prompt, get a fix."), quick.index("Make it yours"))
-        self.assertIn("35 of 50", quick)
+        self.assertIn("Paste an image prompt. Get back a better one, without the generic AI clichés.", readme)
+        self.assertIn("](docs/HOW-IT-WORKS.md)", readme)
 
-    def test_readme_top_shows_before_after_prompt_pairs(self):
+    def test_readme_is_short_and_plain(self):
         readme = README.read_text()
-        top = readme[: readme.index("## Install the skill")]
+        self.assertLessEqual(len(readme.splitlines()), 60)
+        low = readme.lower()
+        for term in ("taste_fit", "target profile", "/50", "/60", "no_defaults", "scan", "references/"):
+            self.assertNotIn(term, low, term)
+
+    def test_readme_top_shows_one_before_after_prompt_pair(self):
+        readme = README.read_text()
+        top = readme[: readme.index("## Install")]
         self.assertIn("## Before and after", top)
-        self.assertGreaterEqual(top.count("Before:"), 3)
-        self.assertGreaterEqual(top.count("After:"), 3)
-        self.assertGreaterEqual(len(re.findall(r"FAIL \d+/50 → PASS \d+/50", top)), 3)
+        self.assertEqual(top.count("**Before**"), 1)
+        self.assertEqual(top.count("**After**"), 1)
+        self.assertIn("**Before** (fails)", top)
+        self.assertIn("**After** (passes)", top)
+
+    def test_how_it_works_keeps_all_three_scored_before_after_pairs(self):
+        how = HOW.read_text()
+        self.assertGreaterEqual(how.count("Before:"), 3)
+        self.assertGreaterEqual(how.count("After:"), 3)
+        self.assertGreaterEqual(len(re.findall(r"FAIL \d+/50 → PASS \d+/50", how)), 3)
+        self.assertIn("Paste a prompt, get a fix.", how)
 
 
 if __name__ == "__main__":

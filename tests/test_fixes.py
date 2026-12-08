@@ -6,7 +6,7 @@ from tests.helpers import ROOT
 SKILL = ROOT / "skill" / "unslop-my-image-prompt" / "SKILL.md"
 METHOD = ROOT / "docs" / "METHOD.md"
 LOG = ROOT / "templates" / "PICK-LOG-TEMPLATE.md"
-README = ROOT / "README.md"
+HOW = ROOT / "docs" / "HOW-IT-WORKS.md"
 
 
 def section(text, title):
@@ -44,7 +44,7 @@ class FixTests(unittest.TestCase):
             self.assertIn("Before and After are `-`", path.read_text(), path.name)
 
     def test_readme_repeat_wording_matches_skill(self):
-        readme = README.read_text()
+        readme = HOW.read_text()
         self.assertNotIn("may not match", readme)
         self.assertIn("The same correction counts as a repeat on a different image or in different words.", readme)
 
