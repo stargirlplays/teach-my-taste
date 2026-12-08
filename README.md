@@ -1,9 +1,51 @@
 # Unslop My Image Prompt
 
-An agent skill that finds and fixes the generic AI tropes in image prompts, scores each prompt against your taste file, rewrites it for the model you use, and turns your corrections into new rules.
+An agent skill that finds and fixes the generic AI tropes in image prompts, scores each prompt (against your taste file if you have one), rewrites it for the model you use, and turns your corrections into new rules.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-24292f?style=flat)](LICENSE)
 [![Agent skill](https://img.shields.io/badge/agent-skill-24292f?style=flat)](skill/unslop-my-image-prompt/SKILL.md)
+
+## Before and after
+
+Three example prompts, scored with the skill's rules and no taste file, so each is out of 50 instead of 60. Pass is 35 of 50, with no score below 5.
+
+**Portrait**
+
+Before:
+```
+Stunning cinematic portrait of a beautiful woman, 8k, masterpiece, ultra detailed, golden hour glow, hand on hip, no blur
+```
+After:
+```
+A woman stands by a tall window, photographed from the waist up at eye level. Her left hand rests on the windowsill. She looks out at the street. Daylight from the window lights one side of her face and leaves a soft shadow on the other. She wears a long navy coat with a high collar. Her skin shows natural texture. The wall behind her is plain warm gray.
+```
+**FAIL 20/50 → PASS 48/50.** Caught: 8k, masterpiece, ultra detailed, hand on hip, no blur, golden hour glow, mood words.
+
+**Product shot**
+
+Before:
+```
+Luxury perfume bottle product shot, hyperrealistic, octane render, 8k, award-winning, cinematic lighting, vibrant colors
+```
+After:
+```
+A clear glass perfume bottle stands centered on a pale oak table, photographed straight on at table height. The bottle is rectangular, with a brushed steel cap and a thin amber liquid inside. Soft window light from the left makes a long shadow to the right and a bright edge on the glass. The background is a plain warm ivory wall.
+```
+**FAIL 21/50 → PASS 47/50.** Caught: hyperrealistic, octane render, 8k, award-winning, vibrant colors, cinematic lighting.
+
+**Scene**
+
+Before:
+```
+Breathtaking cyberpunk city at night, neon rain, a lone figure walking, volumetric lighting, highly detailed, epic, no cars
+```
+After:
+```
+A narrow street in a rain-soaked city at night, seen from street level. One person in a long dark coat walks away from the camera. The person is small in the middle of the frame. A single red neon sign above a noodle shop lights the wet pavement. Its reflection stretches toward the camera. Steam rises from a vent on the left. The buildings on both sides are dark concrete with small lit windows.
+```
+**FAIL 22/50 → PASS 47/50.** Caught: cyberpunk city at night, neon rain, a lone figure, highly detailed, volumetric lighting, breathtaking, epic.
+
+These are examples that show the scoring. They are not a recorded run.
 
 A taste file is a markdown document with your palette, light, styling, era and a leave-out list. A target profile holds the wording one image model needs. A slop check flags the choices image models make when a prompt does not decide them. The skill scores a prompt against all three and returns a rewrite ready to paste. When you correct a prompt, it logs the change. The same correction twice becomes a proposed rule. Nothing is written to the taste file until you approve it.
 
@@ -26,29 +68,17 @@ git clone https://github.com/stargirlplays/unslop-my-image-prompt.git
 
 Then ask in your own words, for example: "Check this prompt against my taste file for Midjourney." You can also name it directly: `/unslop-my-image-prompt` in Claude Code, `$unslop-my-image-prompt` in Codex.
 
-## Targets
-
-Name the image model in your request, or set it once with a `Target:` line in your taste file. The default is `generic`.
-
-| Target | Model | Profile highlights |
-| --- | --- | --- |
-| `generic` (default) | Any | Plain camera-fact prose, no parameter syntax |
-| [`gpt-image`](targets/gpt-image.md) | GPT Image (ChatGPT, OpenAI API) | Scene, subject, details, constraints. Face, hair and outfit spelled out for people |
-| [`nano-banana`](targets/nano-banana.md) | Nano Banana (Gemini image models) | Short edit instructions: change only X, keep the rest |
-| [`firefly`](targets/firefly.md) | Adobe Firefly | Plain descriptive phrases, no command words, no parameters |
-| [`seedream`](targets/seedream.md) | Seedream (ByteDance) | Natural sentences, not keyword lists. Quoted text |
-| [`midjourney`](targets/midjourney.md) | Midjourney | Short prompt, parameters (`--ar`, `--style raw`, `--sref`) kept last and unchanged |
-| [`flux`](targets/flux.md) | FLUX (Black Forest Labs) | Medium, subject, setting, light, framing. No negative field |
-| [`ideogram`](targets/ideogram.md) | Ideogram | Main idea first, quoted text early, lettering by weight and shape |
-| [`grok-imagine`](targets/grok-imagine.md) | Grok Imagine (xAI) | Prose for one photograph |
-
-Each profile is a markdown file with settings, how the model reads prompts, wording rules, linked vendor sources, and an `Unverified` list. Edit a profile or add a new file to `targets/`, then run `python scripts/sync_skill.py`.
-
 ## Quick start
+
+**Paste a prompt, get a fix.** No setup. Paste any image prompt and ask, for example: "Unslop this image prompt for Midjourney." The skill checks it against the common slop cliches in [docs/COMMON-SLOP.md](docs/COMMON-SLOP.md) and the six slop patterns in [docs/SLOP-DEFAULTS.md](docs/SLOP-DEFAULTS.md), scores it, and returns a rewrite ready to paste.
+
+With no taste file, `taste_fit` is n/a. The other five scores are out of 50, and the pass line is 35 of 50: the usual 42 of 60, scaled down. After the rewrite, the skill offers the taste file template.
+
+**Make it yours (optional):**
 
 1. Copy [`templates/TASTE-TEMPLATE.md`](templates/TASTE-TEMPLATE.md) and fill in the sections in your own words. Set a `Target:` line if you always write for one model.
 2. Put a `PICK-LOG.md` beside it (start from [`templates/PICK-LOG-TEMPLATE.md`](templates/PICK-LOG-TEMPLATE.md)).
-3. Ask your agent to check a prompt against that file.
+3. Ask your agent to check a prompt against that file. With a taste file, the score is out of 60 and the pass line is 42.
 
 The method is written out in [docs/METHOD.md](docs/METHOD.md):
 
@@ -72,6 +102,8 @@ Image models fill gaps with defaults: the same beige luxury room, the same gold 
 6. Fake realism and filler detail
 
 Each pattern has a test, a reason and what to write instead. Three questions catch what the examples miss: would the phrase fit hundreds of other prompts, what job does the detail do, and is it a stock item standing in for an AI default.
+
+The skill also checks the common cliches people paste in by habit, such as "8k", "masterpiece" and "trending on artstation", listed with what to write instead in [docs/COMMON-SLOP.md](docs/COMMON-SLOP.md). Both lists count toward the same score.
 
 Every hit is quoted. Each hit takes 2 points off the `no_defaults` score. Three or more hits fail the prompt. The rewrite replaces each hit with a camera fact from your brief or taste file, not with another stock item. A hit your brief or taste file asks for by name is not counted.
 
@@ -145,6 +177,24 @@ A second sample prompt (beach wedding backdrop) is in [`examples/sample-prompt.t
 
 A demo correction is in [`examples/sample-correction.md`](examples/sample-correction.md).
 
+## Targets
+
+Name the image model in your request, or set it once with a `Target:` line in your taste file. The default is `generic`.
+
+| Target | Model | Profile highlights |
+| --- | --- | --- |
+| `generic` (default) | Any | Plain camera-fact prose, no parameter syntax |
+| [`gpt-image`](targets/gpt-image.md) | GPT Image (ChatGPT, OpenAI API) | Scene, subject, details, constraints. Face, hair and outfit spelled out for people |
+| [`nano-banana`](targets/nano-banana.md) | Nano Banana (Gemini image models) | Short edit instructions: change only X, keep the rest |
+| [`firefly`](targets/firefly.md) | Adobe Firefly | Plain descriptive phrases, no command words, no parameters |
+| [`seedream`](targets/seedream.md) | Seedream (ByteDance) | Natural sentences, not keyword lists. Quoted text |
+| [`midjourney`](targets/midjourney.md) | Midjourney | Short prompt, parameters (`--ar`, `--style raw`, `--sref`) kept last and unchanged |
+| [`flux`](targets/flux.md) | FLUX (Black Forest Labs) | Medium, subject, setting, light, framing. No negative field |
+| [`ideogram`](targets/ideogram.md) | Ideogram | Main idea first, quoted text early, lettering by weight and shape |
+| [`grok-imagine`](targets/grok-imagine.md) | Grok Imagine (xAI) | Prose for one photograph |
+
+Each profile is a markdown file with settings, how the model reads prompts, wording rules, linked vendor sources, and an `Unverified` list. Edit a profile or add a new file to `targets/`, then run `python scripts/sync_skill.py`.
+
 ## Tests
 
 ```bash
@@ -168,7 +218,8 @@ templates/             blank taste file and blank pick log
 examples/              fictional Saltmarsh Paper Co. taste file, sample prompt, sample correction
 docs/METHOD.md         the method
 docs/SLOP-DEFAULTS.md  the six slop patterns, their tests and fixes
-scripts/sync_skill.py  copies targets/, the templates, the method and the slop patterns into the skill folder
+docs/COMMON-SLOP.md    the common slop cliches, and what to write instead
+scripts/sync_skill.py  copies targets/, the templates, the method and the slop files into the skill folder
 tests/                 checks for the skill files and target profiles
 ```
 

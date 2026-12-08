@@ -46,6 +46,7 @@ Every score uses the same scale, so two agents land on the same number.
 - `no_defaults` keeps its own rule: start at 10, lose 2 per slop hit, and 3 or more hits cap it at 4.
 - Midjourney parameters placed mid-prompt lower `taste_fit` by 2, once, however many parameters there are.
 - Pass = 42 or more out of 60, and no dimension below 5.
+- With no taste file, `taste_fit` is n/a. Score the other five out of 50. Pass = 35 or more of 50, and no dimension below 5. That is 42 of 60, scaled down. A broken profile wording rule is still listed, but not scored.
 
 ## 6. Keep the user's subject
 

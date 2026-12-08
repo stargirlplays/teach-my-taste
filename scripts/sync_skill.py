@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copy the shared reference files into skill/unslop-my-image-prompt/references/.
 
-targets/, templates/, docs/METHOD.md and docs/SLOP-DEFAULTS.md live at the repo root. A skill folder has to be self-contained so a plain
+targets/, templates/, docs/METHOD.md, docs/SLOP-DEFAULTS.md and docs/COMMON-SLOP.md live at the repo root. A skill folder has to be self-contained so a plain
 copy into an agent's skills folder works, so it carries its own copies in references/. Run this after editing any of them. A test fails if
 the copies drift.
 """
@@ -21,6 +21,7 @@ def mapping():
         (ROOT / "templates" / "PICK-LOG-TEMPLATE.md", REFS / "PICK-LOG-TEMPLATE.md"),
         (ROOT / "docs" / "METHOD.md", REFS / "METHOD.md"),
         (ROOT / "docs" / "SLOP-DEFAULTS.md", REFS / "SLOP-DEFAULTS.md"),
+        (ROOT / "docs" / "COMMON-SLOP.md", REFS / "COMMON-SLOP.md"),
     ]
     for src in sorted((ROOT / "targets").glob("*.md")):
         pairs.append((src, REFS / "targets" / src.name))
