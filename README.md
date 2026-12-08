@@ -95,11 +95,11 @@ TARGET  Generic
 SCORES
   camera_only     2/10  Mood and story words: dreamy, luxury lifestyle, aesthetic, vibes, elevated, intentional
   one_fact        3/10  Stacked facts; "maybe with a Chanel bag or a latte art heart" is either-or
-  no_negatives    3/10  "no clutter"
+  no_negatives    8/10  One small break: "no clutter"
   light_effect    2/10  "soft golden hour glow" is a label, not a visible effect
   no_defaults     4/10  4 slop hits, so the score is capped at 4 (see below)
   taste_fit       2/10  Pastel pink and beige clash with sea-glass / terracotta / oatmeal; no coastal brief; no plain copy space
-  total 16/60, pass line 42: FAIL (below 5: camera_only, one_fact, no_negatives, light_effect, no_defaults, taste_fit)
+  total 21/60, pass line 42: FAIL (below 5: camera_only, one_fact, light_effect, no_defaults, taste_fit)
 
 SLOP HITS
   default people:  "aesthetic girl"
@@ -120,10 +120,12 @@ RULES BROKEN
 **After**
 
 ```
-A quiet coastal morning table, photographed from chest height. The horizon sits in the lower third. Overcast light fills the room with almost no shadow and true colors. A pale oatmeal linen cloth covers a low wooden table. One terracotta ceramic cup sits on the cloth and casts a soft edge. A folded sea-glass green napkin rests beside it. Warm cream wall fills the top third of the frame. Fine film grain is visible in the shadows.
+A morning table beside a window with a view of the sea, photographed from chest height. A girl sits small at the side of the frame, seen from behind. The top third of the frame is plain warm cream wall for text. A pale oatmeal linen cloth covers the low wooden table. One terracotta ceramic cup sits on the cloth in front of her. A folded sea-glass green napkin rests beside the cup. Overcast morning light is even across the table, with almost no shadow and true colors. Fine film grain is visible in the shadows.
 ```
 
-Slop rescan of the rewrite: no hits. The cup is the one hero object the taste file asks for. The person, the bag and the latte art are gone because the brief keeps people small or out of frame.
+Subject change: your prompt centers a girl doing a morning routine. The taste file keeps people small or out of frame, so she stays in the rewrite, small and seen from behind. The Chanel bag and the latte art were slop hits. They are replaced by one terracotta cup and a sea-glass green napkin, the hero object and partner color the taste file asks for.
+
+Slop rescan of the rewrite: no hits.
 
 A second sample prompt (beach wedding backdrop) is in [`examples/sample-prompt.txt`](examples/sample-prompt.txt).
 
@@ -153,7 +155,7 @@ The tests check the skill files and the target profiles. They make no network ca
 
 ## Known limits
 
-- Repeat detection is word overlap, so a differently worded correction may not match.
+- The same correction counts as a repeat on a different image or in different words.
 - The warm-glow rule (light words like "warm glow" and "warm tungsten" can cast yellow) is a craft note, not a vendor guideline. Midjourney is exempt.
 - Some profile lines are marked `[TBD]` in each file's `Unverified` list. Those points are not confirmed against vendor docs.
 

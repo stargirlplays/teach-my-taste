@@ -31,7 +31,27 @@ Most breaks are visible by scanning for them: negative words, either-or choices,
 
 Slop defaults are checked the same way, against the six patterns in [SLOP-DEFAULTS.md](SLOP-DEFAULTS.md). Each hit lowers the `no_defaults` score. Three or more hits fail the prompt. The rewrite swaps each hit for a camera fact, never for another stock item.
 
-## 5. Learn from corrections
+## 5. Score on one scale
+
+Every score uses the same scale, so two agents land on the same number.
+
+| Score | Meaning |
+| --- | --- |
+| 9–10 | Clean. No break in this dimension. |
+| 7–8 | One small break. |
+| 5–6 | A few breaks. |
+| 3–4 | Many breaks. |
+| 1–2 | Mostly broken. The dimension is missing or wrong throughout. |
+
+- `no_defaults` keeps its own rule: start at 10, lose 2 per slop hit, and 3 or more hits cap it at 4.
+- Midjourney parameters placed mid-prompt lower `taste_fit` by 2, once, however many parameters there are.
+- Pass = 42 or more out of 60, and no dimension below 5.
+
+## 6. Keep the user's subject
+
+The rewrite keeps the user's subject and intent. If the taste file rules out or conflicts with the subject, keep the closest version of that subject that the taste file allows, and tell the user what changed and why. Never swap the subject out silently. Example: the user asks for a girl doing a morning routine, and the taste file keeps people small or out of frame. Keep the morning-routine table, make the girl small or seen from behind, and say so.
+
+## 7. Learn from corrections
 
 When you fix a prompt or reject an image, that fix is a rule the kit should know. The loop:
 
@@ -41,6 +61,8 @@ When you fix a prompt or reject an image, that fix is a rule the kit should know
 4. **Propose.** The proposal is a diff of the taste file. Nothing is written yet.
 5. **Approve.** Only your explicit yes writes the rule. Then the log gets a Promoted row.
 
+If the proposal's scope is *inferred*, or writing it would delete or replace an existing line, that part needs its own explicit yes. Otherwise the old line stays.
+
 Constraints on every proposed rule:
 
 - It traces to your words or your edit.
@@ -48,11 +70,11 @@ Constraints on every proposed rule:
 - It sits at the narrowest level that would have prevented the mistake on a different image.
 - If an existing rule already covers the point, the old rule gets stricter. No duplicate is added.
 
-## 6. Keep the file short
+## 8. Keep the file short
 
-When a new rule replaces an old one on the same point, delete the old line. A taste file that only grows is one the model may skim.
+When a new rule replaces an old one on the same point, the old line goes only if the user gives an explicit yes to removing it. Show the line that would go. If the user does not confirm, keep it. A taste file that only grows is one the model may skim.
 
-## 7. Write for the model that will read it
+## 9. Write for the model that will read it
 
 Taste is yours and stays the same across models. Wording is not. Each image model reads prompts a little differently, so each has a profile in `targets/`: how it reads a prompt, wording rules, and the vendor docs the rules come from.
 
