@@ -10,3 +10,8 @@ PICK-LOG.md
 out/
 # internal working files, never pushed
 private/
+audit/
+GATES.md
+docs/CHANGES.md
+docs/COLD-START.md
+CHANGES.diff

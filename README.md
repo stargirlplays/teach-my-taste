@@ -8,7 +8,7 @@ An agent skill that scores image prompts against your taste file, rewrites them 
 
 A taste file is a markdown document with your palette, light, styling, era and a leave-out list. A target profile holds the wording one image model needs. The skill scores a prompt against both and returns a rewrite ready to paste. When you correct a prompt, it logs the change. The same correction twice becomes a proposed rule. Nothing is written to the taste file until you approve it.
 
-The skill runs on the agent you already use. No API key. No tool names. An optional Python CLI is also in this repo if you want the same loop from a terminal.
+The skill runs on the agent you already use. No API key. An optional Python CLI is also in this repo if you want the same loop from a terminal.
 
 ## Install the skill
 
@@ -215,7 +215,7 @@ The file layout borrows ideas, not code, from projects that cover websites and w
 - [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) (MIT): one design system per piece of work, real references, and a finish gate that checks output before it ships.
 - [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop) (MIT): a thin core file with separate references, a short quick-check list, and scoring 1 to 10 on a few dimensions against a pass line.
 
-The correction loop (detect, log, propose on a repeat, write only on approval) is adapted from [emilkowalski/skills learn-taste](https://github.com/emilkowalski/skills/tree/main/skills/learn-taste) (MIT, Copyright (c) 2026 Emil Kowalski). That skill is for UI design rules in DESIGN.md. This kit applies the same loop to image-prompt taste files and a pick log. No text was copied.
+The correction loop (detect, log, propose on a repeat, write only on approval) is adapted from [emilkowalski/skills learn-taste](https://github.com/emilkowalski/skills/tree/main/skills/learn-taste) (MIT, Copyright (c) 2026 Emil Kowalski). That skill is for UI design rules in DESIGN.md. This kit applies the same loop to image-prompt taste files and a pick log. No files were copied.
 
 The target profiles summarize each vendor's public prompting guide. The sources are linked in each profile file.
 

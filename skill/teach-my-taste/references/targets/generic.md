@@ -20,5 +20,5 @@ Plain camera-fact prose that any text-to-image model can read. Use this when the
 - Put settings such as aspect ratio and image count in the tool's own controls, not in the prompt.
 
 ## Sources
-- None. These are the kit's own craft rules (docs/METHOD.md).
+- None. These are the kit's own craft rules (METHOD.md).
 - The warm-glow rule is an owner craft note. No model vendor documents it. [TBD: verify per model]
