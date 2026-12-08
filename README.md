@@ -4,11 +4,10 @@ An agent skill that scores image prompts against your taste file, rewrites them 
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-24292f?style=flat)](LICENSE)
 [![Agent skill](https://img.shields.io/badge/agent-skill-24292f?style=flat)](skill/teach-my-taste/SKILL.md)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-3776AB?style=flat)](https://www.python.org/downloads/)
 
 A taste file is a markdown document with your palette, light, styling, era and a leave-out list. A target profile holds the wording one image model needs. The skill scores a prompt against both and returns a rewrite ready to paste. When you correct a prompt, it logs the change. The same correction twice becomes a proposed rule. Nothing is written to the taste file until you approve it.
 
-The skill runs on the agent you already use. No API key. An optional Python CLI is also in this repo if you want the same loop from a terminal.
+The skill runs on the agent you already use. No API key.
 
 ## Install the skill
 
@@ -65,7 +64,7 @@ Craft rules 1 to 3 outrank a target profile. When a vendor's guide suggests mood
 
 A cliche prompt run through the skill's scoring steps. This is a detection test only. It does not show the correction loop below.
 
-This run used the fictional Saltmarsh Paper Co. taste file in [`examples/saltmarsh-taste.md`](examples/saltmarsh-taste.md) and the `generic` profile. An agent applied the skill steps itself. No API call. No CLI.
+This run used the fictional Saltmarsh Paper Co. taste file in [`examples/saltmarsh-taste.md`](examples/saltmarsh-taste.md) and the `generic` profile. An agent applied the skill steps itself. No API call.
 
 **Before**
 
@@ -102,7 +101,7 @@ RULES BROKEN
 A quiet coastal morning table, photographed from chest height. The horizon sits in the lower third. Overcast light fills the room with almost no shadow and true colors. A pale oatmeal linen cloth covers a low wooden table. One terracotta ceramic cup sits on the cloth and casts a soft edge. A folded sea-glass green napkin rests beside it. Warm cream wall fills the top third of the frame. Fine film grain is visible in the shadows.
 ```
 
-A second sample (beach wedding backdrop) and its offline lint output live in [`examples/sample-prompt.txt`](examples/sample-prompt.txt) and the lint block under Optional: CLI.
+A second sample prompt (beach wedding backdrop) is in [`examples/sample-prompt.txt`](examples/sample-prompt.txt).
 
 ## The correction loop
 
@@ -120,79 +119,19 @@ A second sample (beach wedding backdrop) and its offline lint output live in [`e
 
 A demo correction is in [`examples/sample-correction.md`](examples/sample-correction.md).
 
-## Optional: CLI
-
-A Python package in this repo runs the same loop from a terminal. The judge is Grok, through the xAI API. You need Python 3.9+ and an xAI API key from [console.x.ai](https://console.x.ai).
-
-```bash
-git clone https://github.com/stargirlplays/teach-my-taste.git
-cd teach-my-taste
-pip install -e .
-export XAI_API_KEY=...
-```
-
-You can also run without installing: `python -m tastekit check ...` from the repo folder. The chat model defaults to `grok-4.7`. Change it with `--model` or `TASTEKIT_MODEL`. Point at another OpenAI-compatible server with `--base-url` or `XAI_BASE_URL`.
-
-| Command | What it does |
-| --- | --- |
-| `init` | Copy the blank taste-file template. Default output is `my-taste.md`. |
-| `targets` | List the image models that have a profile. |
-| `lint` | Offline checks: negatives, either-or wording, story or reason words, unnamed colors, over-long sentences, the leave-out list, and the target's rules. No API call. |
-| `check` | Score a prompt on five dimensions, each out of 10. Pass line 35/50, no dimension below 5. Lists broken rules and returns a rewrite for the target. |
-| `learn` | Propose taste-file changes from a correction. Writes the file only with `--apply`. Appends a row to `PICK-LOG.md`. Flags a correction seen twice as a candidate rule. |
-| `imagine` | Optional. Make a test image with Grok Imagine from a checked prompt. Use `--raw` to skip the check. |
-
-`lint`, `check` and `learn` take `--target`. `check` exits 0 on a pass and 1 on a fail. Add `--json` for machine-readable output. Add `--dry-run` to print the exact API request and send nothing.
-
-```bash
-tastekit init --out my-taste.md
-tastekit lint @examples/sample-prompt.txt --taste examples/saltmarsh-taste.md
-tastekit check @examples/sample-prompt.txt --taste examples/saltmarsh-taste.md --target midjourney
-```
-
-`lint` against [`examples/saltmarsh-taste.md`](examples/saltmarsh-taste.md) on the beach sample (a real run, no API):
-
-```
-Target: Generic
-48 words, 3 sentences
-Local findings:
-  - [warm-cast] "golden hour" can cast yellow in some image models; describe the visible effect of the light
-  - [negative] "no" in: A dreamy, beautiful beach wedding backdrop with absolutely no people, golden hour glow, and a seagull flying by.
-  - [story-or-reason] "feels like" in: The sky is pink and blue and it feels like a magical vibe.
-  - [either-or] "maybe" in: Glowing lanterns hang from driftwood signs, maybe with an anchor, because it should remind you of summer.
-  - [story-or-reason] "because" in: Glowing lanterns hang from driftwood signs, maybe with an anchor, because it should remind you of summer.
-  - [unnamed-shade] "pink" has no exact shade name
-  - [leave-out-item] "Seagulls" is on the leave-out list
-  - [leave-out-item] "Anchors" is on the leave-out list
-  - [leave-out-item] "Driftwood signs" is on the leave-out list
-```
-
-`check` and `learn` call the xAI API. They have not been verified against a live key in this repo. Scores from those commands can vary between runs. `lint` and the local checks inside `check` are deterministic.
-
-```bash
-tastekit learn --taste my-taste.md --target midjourney \
-  --before @before.txt --after @after.txt \
-  --note "Starfish again. It reads as a souvenir shop."
-# Write the approved diff
-tastekit learn --taste my-taste.md --target midjourney --before @before.txt --after @after.txt \
-  --note "Starfish again. It reads as a souvenir shop." --apply
-```
-
 ## Tests
 
 ```bash
 python -m unittest discover -s tests -t .
 ```
 
-The tests use a mocked API. They need no key and make no network calls.
+The tests check the skill files and the target profiles. They make no network calls.
 
 ## Known limits
 
 - Repeat detection is word overlap, so a differently worded correction may not match.
 - The warm-glow rule (light words like "warm glow" and "warm tungsten" can cast yellow) is a craft note, not a vendor guideline. Midjourney is exempt.
 - Some profile lines are marked `[TBD]` in each file's `Unverified` list. Those points are not confirmed against vendor docs.
-- `--aspect-ratio` on the optional `imagine` command is sent as `aspect_ratio`. [TBD: confirm the parameter name against the live API.]
-- CLI `check`, `learn` and `imagine` have not been verified against the live xAI API.
 
 ## Repository map
 
@@ -202,9 +141,8 @@ targets/               one profile per image model
 templates/             blank taste file and blank pick log
 examples/              fictional Saltmarsh Paper Co. taste file, sample prompt, sample correction
 docs/METHOD.md         the method
-tastekit/              optional Python package
 scripts/sync_skill.py  copies targets/, the templates and the method into the skill folder
-tests/                 unit tests, no API key needed
+tests/                 checks for the skill files and target profiles
 ```
 
 ## Credits

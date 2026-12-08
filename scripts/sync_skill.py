@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Copy the shared reference files into skill/teach-my-taste/references/.
 
-The skill is the main product and the optional CLI reads the same targets/, templates/ and docs/. A skill folder has to be self-contained so a plain
-copy into an agent's skills folder works. Run this after editing any of them. A test fails if
+targets/, templates/ and docs/METHOD.md live at the repo root. A skill folder has to be self-contained so a plain
+copy into an agent's skills folder works, so it carries its own copies in references/. Run this after editing any of them. A test fails if
 the copies drift.
 """
 from __future__ import annotations

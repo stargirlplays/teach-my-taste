@@ -1,6 +1,6 @@
 # Target: grok-imagine
 
-Grok Imagine image models from xAI. Optional. The CLI's `imagine` command uses this target.
+Grok Imagine image models from xAI.
 
 ## Settings
 - label: Grok Imagine (xAI)
@@ -24,6 +24,3 @@ Grok Imagine image models from xAI. Optional. The CLI's `imagine` command uses t
 
 ## Sources
 - [1] https://docs.grok.com/developers/model-capabilities/images/prompting-guide
-
-## Unverified
-- The kit's default image model name is taken from xAI's model list. Confirm it before a live run. [TBD]

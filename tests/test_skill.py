@@ -27,7 +27,7 @@ class SkillTests(unittest.TestCase):
             self.assertTrue((SKILL / ref).is_file(), ref)
         self.assertTrue((SKILL / "references" / "targets").is_dir())
 
-    def test_references_match_the_files_the_cli_reads(self):
+    def test_references_match_the_shared_files(self):
         proc = subprocess.run([sys.executable, str(ROOT / "scripts" / "sync_skill.py"), "--check"], capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
