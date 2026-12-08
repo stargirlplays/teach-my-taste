@@ -31,7 +31,7 @@ Most breaks are visible by scanning for them: negative words, either-or choices,
 
 ## 5. Learn from corrections
 
-Every correction you make is taste the agent did not have. The loop:
+When you fix a prompt or reject an image, that fix is a rule the kit should know. The loop:
 
 1. **Detect.** You edit a prompt, reject an image, pick one variant over another, or nudge the same thing more than once.
 2. **Log.** Each correction becomes one new row in `PICK-LOG.md`: date, before, after, what was wrong, and why. The log is append-only.

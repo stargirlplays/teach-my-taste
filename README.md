@@ -153,7 +153,16 @@ The file layout borrows ideas, not code, from projects that cover websites and w
 - [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) (MIT): one design system per piece of work, real references, and a finish gate that checks output before it ships.
 - [hardikpandya/stop-slop](https://github.com/hardikpandya/stop-slop) (MIT): a thin core file with separate references, a short quick-check list, and scoring 1 to 10 on a few dimensions against a pass line.
 
-The correction loop (detect, log, propose on a repeat, write only on approval) is adapted from [emilkowalski/skills learn-taste](https://github.com/emilkowalski/skills/tree/main/skills/learn-taste) (MIT, Copyright (c) 2026 Emil Kowalski). That skill is for UI design rules in DESIGN.md. This kit applies the same loop to image-prompt taste files and a pick log. No files were copied.
+The correction loop is adapted from [emilkowalski/skills learn-taste](https://github.com/emilkowalski/skills/tree/main/skills/learn-taste) (MIT, Copyright (c) 2026 Emil Kowalski). That skill turns UI design corrections into rules in DESIGN.md. Taken from it, as ideas and wording patterns, not files:
+
+- the kinds of correction to watch for: an edit, a rejection, a pick between variants, a repeated nudge, and recording where the user landed
+- never invent a reason: a guessed reason is marked *inferred* and confirmed first
+- propose a rule, then stop, and write only on an explicit yes
+- write the rule at the narrowest level that prevents the mistake on a different case
+- make an existing rule stricter instead of adding a duplicate
+- a hidden comment with the date and the user's words on each written rule
+
+New in this kit: the image-prompt scoring and rewrite, the five craft rules, the target profiles, the append-only pick log that proposes a rule only on a repeat, and the taste file template.
 
 The target profiles summarize each vendor's public prompting guide. The sources are linked in each profile file.
 
