@@ -1,6 +1,6 @@
 # The method
 
-A taste file is a set of checkable rules. `check` scores prompts against it and rewrites them for the image model you name. `learn` proposes updates from corrections you approve.
+A taste file is a set of checkable rules. Scoring a prompt means testing it against those rules and the image model's wording profile. Learning means turning your corrections into new rules, one approved change at a time.
 
 ## 1. Start with the brief
 
@@ -8,7 +8,7 @@ Every taste file begins with section 0: what you make, who it is for, and where 
 
 ## 2. Write prompts a photographer could shoot
 
-Five craft rules are built into the kit. They are fixed, and `check` scores against them.
+Five craft rules apply to every prompt.
 
 | Rule | Why it works |
 | --- | --- |
@@ -20,25 +20,31 @@ Five craft rules are built into the kit. They are fixed, and `check` scores agai
 
 ## 3. Split rules into two kinds
 
-- **Craft rules** are the same for everyone. They live in the kit.
+- **Craft rules** are the same for everyone. They live in this method.
 - **Taste rules** are yours. They live in your taste file: palette, light stories, poses, styling, era, and the leave-out list.
 
-Taste rules win over the kit's defaults on taste. Craft rules 1 to 3 always apply. The brief for the image beats both. This order is written in section 8 of the taste file so you can change it.
+Taste rules win over the craft defaults on taste. Craft rules 1 to 3 always apply. The brief for the image beats both. This order is written in section 8 of the taste file so you can change it.
 
-## 4. Check in code where you can
+## 4. Check by rule where you can
 
-`lint` runs in code on every prompt: negative words, either-or choices, story and reason words, unnamed colors, over-long sentences, and anything on your leave-out list. `check` adds those findings to the model's request as facts, then runs the same checks on the rewrite and warns if it still breaks them.
+Most breaks are visible by scanning for them: negative words, either-or choices, story and reason words, color names with no exact shade, sentences with more than one fact, and anything on your leave-out list. Scan first, quote each hit, then score.
 
 ## 5. Learn from corrections
 
-The `learn` command turns a correction into a proposed rule, under these constraints:
+Every correction you make is taste the agent did not have. The loop:
 
-1. Every rule traces to your words or your edit.
-2. A reason you did not give is marked *inferred* until you confirm it.
-3. The rule is written at the level that would have prevented the mistake on a different image.
-4. If an existing rule already covers it, the old rule gets stricter instead of a duplicate being added.
-5. The proposal is a diff. You approve it with `--apply`.
-6. A correction seen twice is flagged as a candidate rule.
+1. **Detect.** You edit a prompt, reject an image, pick one variant over another, or nudge the same thing more than once.
+2. **Log.** Each correction becomes one new row in `PICK-LOG.md`: date, before, after, what was wrong, and why. The log is append-only.
+3. **Repeat.** The same correction a second time is marked Candidate and surfaced as a proposed rule.
+4. **Propose.** The proposal is a diff of the taste file. Nothing is written yet.
+5. **Approve.** Only your explicit yes writes the rule. Then the log gets a Promoted row.
+
+Constraints on every proposed rule:
+
+- It traces to your words or your edit.
+- A reason you did not give is marked *inferred* until you confirm it.
+- It sits at the narrowest level that would have prevented the mistake on a different image.
+- If an existing rule already covers the point, the old rule gets stricter. No duplicate is added.
 
 ## 6. Keep the file short
 
@@ -48,8 +54,8 @@ When a new rule replaces an old one on the same point, delete the old line. A ta
 
 Taste is yours and stays the same across models. Wording is not. Each image model reads prompts a little differently, so each has a profile in `targets/`: how it reads a prompt, wording rules, and the vendor docs the rules come from.
 
-- `check` scores the profile's wording rules inside `taste_fit` and returns a rewrite that is ready to paste into that model.
+- Scoring counts the profile's wording rules inside `taste_fit`. The rewrite is ready to paste into that model.
 - Craft rules 1 to 3 outrank a profile. If a vendor suggests mood words, the rewrite still names what a camera sees.
 - Midjourney parameters (`--ar`, `--style raw`, `--sref`) are never reworded. They stay unchanged, at the end.
-- Set the model per command with `--target`, or once in the taste file with a `Target:` line. The default is `generic`.
+- Set the model by naming it in the request, or once in the taste file with a `Target:` line. The default is `generic`.
 - A profile marks anything it could not verify as `[TBD]`.

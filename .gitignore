@@ -8,3 +8,5 @@ my-taste.md
 PICK-LOG.md
 !examples/PICK-LOG.md
 out/
+# internal working files, never pushed
+private/

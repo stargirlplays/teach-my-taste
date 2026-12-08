@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "teach-my-taste"
 version = "0.1.0"
-description = "Check image prompts against your taste file and rewrite them for any image model. Agent skill and CLI, with Grok as the judge."
+description = "Agent skill that scores image prompts against your taste file and rewrites them for any image model. Optional CLI uses Grok as the judge."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }

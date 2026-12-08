@@ -35,7 +35,7 @@ class SkillTests(unittest.TestCase):
         text = (SKILL / "SKILL.md").read_text()
         self.assertIn("35 or more out of 50", text)
         self.assertIn("no dimension below 5", text)
-        self.assertIn("Write nothing until the user approves", text)
+        self.assertIn("Never write to the taste file without the user's explicit approval", text)
         self.assertIn("seen 2x", text)
         self.assertIn("*inferred*", text)
 

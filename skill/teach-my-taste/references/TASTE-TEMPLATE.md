@@ -4,7 +4,7 @@
 How to use this file
 - Fill in each section. One rule per bullet. One fact per rule.
 - Write rules as positive craft facts ("sea-glass green leads the palette"), not bans.
-- HTML comments like this one are for you. They are never sent to the model.
+- HTML comments like this one are notes for you. Skip them when scoring a prompt.
 - Bullets that still contain "<fill in ...>" are ignored until you replace them.
 - Keep it short. A rule that was never used should be deleted.
 - Do not paste this file into a public place if it holds your real taste.
@@ -55,7 +55,7 @@ How to use this file
 
 ## 7. Leave out
 <!-- Internal list. Never copied into a prompt and never written as a negative: the model just leaves these out.
-     Write the item name only. Add one line per item. The checker flags a prompt that mentions any of them. -->
+     Write the item name only. Add one line per item. A prompt that mentions any of them is flagged. -->
 - <fill in: first item to leave out>
 
 ## 8. Rule priority

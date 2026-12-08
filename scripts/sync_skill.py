@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copy the shared reference files into skill/teach-my-taste/references/.
 
-The CLI reads targets/, templates/ and docs/. A skill folder has to be self-contained so a plain
+The skill is the main product and the optional CLI reads the same targets/, templates/ and docs/. A skill folder has to be self-contained so a plain
 copy into an agent's skills folder works. Run this after editing any of them. A test fails if
 the copies drift.
 """
@@ -18,6 +18,7 @@ REFS = ROOT / "skill" / "teach-my-taste" / "references"
 def mapping():
     pairs = [
         (ROOT / "templates" / "TASTE-TEMPLATE.md", REFS / "TASTE-TEMPLATE.md"),
+        (ROOT / "templates" / "PICK-LOG-TEMPLATE.md", REFS / "PICK-LOG-TEMPLATE.md"),
         (ROOT / "docs" / "METHOD.md", REFS / "METHOD.md"),
     ]
     for src in sorted((ROOT / "targets").glob("*.md")):
