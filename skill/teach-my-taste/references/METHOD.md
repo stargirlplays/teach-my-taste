@@ -29,6 +29,8 @@ Taste rules win over the craft defaults on taste. Craft rules 1 to 3 always appl
 
 Most breaks are visible by scanning for them: negative words, either-or choices, story and reason words, color names with no exact shade, sentences with more than one fact, and anything on your leave-out list. Scan first, quote each hit, then score.
 
+Slop defaults are checked the same way, against the six patterns in [SLOP-DEFAULTS.md](SLOP-DEFAULTS.md). Each hit lowers the `no_defaults` score. Three or more hits fail the prompt. The rewrite swaps each hit for a camera fact, never for another stock item.
+
 ## 5. Learn from corrections
 
 When you fix a prompt or reject an image, that fix is a rule the kit should know. The loop:

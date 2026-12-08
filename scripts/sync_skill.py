@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copy the shared reference files into skill/teach-my-taste/references/.
 
-targets/, templates/ and docs/METHOD.md live at the repo root. A skill folder has to be self-contained so a plain
+targets/, templates/, docs/METHOD.md and docs/SLOP-DEFAULTS.md live at the repo root. A skill folder has to be self-contained so a plain
 copy into an agent's skills folder works, so it carries its own copies in references/. Run this after editing any of them. A test fails if
 the copies drift.
 """
@@ -20,6 +20,7 @@ def mapping():
         (ROOT / "templates" / "TASTE-TEMPLATE.md", REFS / "TASTE-TEMPLATE.md"),
         (ROOT / "templates" / "PICK-LOG-TEMPLATE.md", REFS / "PICK-LOG-TEMPLATE.md"),
         (ROOT / "docs" / "METHOD.md", REFS / "METHOD.md"),
+        (ROOT / "docs" / "SLOP-DEFAULTS.md", REFS / "SLOP-DEFAULTS.md"),
     ]
     for src in sorted((ROOT / "targets").glob("*.md")):
         pairs.append((src, REFS / "targets" / src.name))

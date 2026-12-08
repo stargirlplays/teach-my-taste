@@ -19,7 +19,7 @@ class SkillTests(unittest.TestCase):
 
     def test_skill_is_thin(self):
         words = len((SKILL / "SKILL.md").read_text().split())
-        self.assertLess(words, 800)
+        self.assertLess(words, 900)
 
     def test_every_referenced_file_exists(self):
         text = (SKILL / "SKILL.md").read_text()
@@ -33,7 +33,7 @@ class SkillTests(unittest.TestCase):
 
     def test_skill_states_the_scoring_rules(self):
         text = (SKILL / "SKILL.md").read_text()
-        self.assertIn("35 or more out of 50", text)
+        self.assertIn("42 or more out of 60", text)
         self.assertIn("no dimension below 5", text)
         self.assertIn("Never write to the taste file without the user's explicit approval", text)
         self.assertIn("seen 2x", text)

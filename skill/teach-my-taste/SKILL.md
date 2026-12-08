@@ -21,13 +21,13 @@ You are the judge and the rewriter. The user's taste file holds their rules. A t
 4. Open `references/METHOD.md` only when a craft rule is unclear.
 
 ## Score and rewrite
-1. Scan the prompt and quote each hit: negatives ("no", "without", "avoid"); either-or wording; story or reason words ("because", "feels like", "vibe"); unnamed shades; multi-fact sentences (comma phrases ok when the profile says `phrases: ok`); leave-out items; warm-glow light words ("warm glow", "warm tungsten", "golden hour glow") unless `warm-words: ok`; parameters (words starting with `--`) in a model that has none, or mid-prompt on Midjourney.
-2. Score five dimensions 1–10: `camera_only`, `one_fact`, `no_negatives`, `light_effect`, `taste_fit`. `taste_fit` covers the taste file and the profile's wording rules.
-3. Add the scores. Pass = 35 or more out of 50, and no dimension below 5.
+1. Scan the prompt and quote each hit: negatives ("no", "without", "avoid"); either-or wording; story or reason words ("because", "feels like", "vibe"); unnamed shades; multi-fact sentences (comma phrases ok when the profile says `phrases: ok`); leave-out items; warm-glow light words ("warm glow", "warm tungsten", "golden hour glow") unless `warm-words: ok`; parameters (words starting with `--`) in a model that has none, or mid-prompt on Midjourney; slop defaults. For slop, open `references/SLOP-DEFAULTS.md`, check its six patterns and three questions, and quote each hit as `pattern: "words"`.
+2. Score six dimensions 1–10: `camera_only`, `one_fact`, `no_negatives`, `light_effect`, `no_defaults`, `taste_fit`. `taste_fit` covers the taste file and the profile's wording rules. `no_defaults` starts at 10 and loses 2 per slop hit. 3 or more hits cap it at 4, so the prompt fails.
+3. Add the scores. Pass = 42 or more out of 60, and no dimension below 5.
 4. List each broken rule with the words that break it. Start a profile rule with `target:`.
-5. Rewrite for the target. Keep the user's subject and intent. Apply the taste file. Leave out the leave-out list. Match the profile's length. Write no negatives. Midjourney parameters the user wrote stay last and unchanged. Rescan the rewrite and fix remaining hits.
+5. Rewrite for the target. Keep the user's subject and intent. Apply the taste file. Leave out the leave-out list. Match the profile's length. Write no negatives. Replace each slop hit with one camera fact from the user's brief or taste file, never another stock item. If neither has it, choose the plainest fact that fits and say which words you chose. Midjourney parameters the user wrote stay last and unchanged. Rescan the rewrite and fix remaining hits.
 
-Reply in this order: target, scores with a one-line note each, pass or fail, rules broken, rewritten prompt in a code block.
+Reply in this order: target, scores with a one-line note each, pass or fail, rules broken (slop hits quoted), rewritten prompt in a code block.
 
 ## The correction loop
 Run this whenever the user corrects a prompt or an image.
@@ -41,4 +41,4 @@ Run this whenever the user corrects a prompt or an image.
 "Make that a rule", "always", or "never" can start a proposal at the first sighting. It still waits for approval.
 
 ## References
-`references/targets/` (one profile per model), `references/TASTE-TEMPLATE.md`, `references/PICK-LOG-TEMPLATE.md`, `references/METHOD.md`.
+`references/targets/` (one profile per model), `references/SLOP-DEFAULTS.md`, `references/TASTE-TEMPLATE.md`, `references/PICK-LOG-TEMPLATE.md`, `references/METHOD.md`.

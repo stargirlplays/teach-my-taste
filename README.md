@@ -5,7 +5,7 @@ An agent skill that scores image prompts against your taste file, rewrites them 
 [![License: MIT](https://img.shields.io/badge/license-MIT-24292f?style=flat)](LICENSE)
 [![Agent skill](https://img.shields.io/badge/agent-skill-24292f?style=flat)](skill/teach-my-taste/SKILL.md)
 
-A taste file is a markdown document with your palette, light, styling, era and a leave-out list. A target profile holds the wording one image model needs. The skill scores a prompt against both and returns a rewrite ready to paste. When you correct a prompt, it logs the change. The same correction twice becomes a proposed rule. Nothing is written to the taste file until you approve it.
+A taste file is a markdown document with your palette, light, styling, era and a leave-out list. A target profile holds the wording one image model needs. A slop check flags the choices image models make when a prompt does not decide them. The skill scores a prompt against all three and returns a rewrite ready to paste. When you correct a prompt, it logs the change. The same correction twice becomes a proposed rule. Nothing is written to the taste file until you approve it.
 
 The skill runs on the agent you already use. No API key.
 
@@ -60,11 +60,26 @@ The method is written out in [docs/METHOD.md](docs/METHOD.md):
 
 Craft rules 1 to 3 outrank a target profile. When a vendor's guide suggests mood words, the rewrite still names what a camera sees.
 
+## Slop check
+
+Image models fill gaps with defaults: the same beige luxury room, the same gold hoops, the same hand on the hip. The skill checks every prompt against six patterns in [docs/SLOP-DEFAULTS.md](docs/SLOP-DEFAULTS.md):
+
+1. Default people
+2. Default settings
+3. Default props
+4. Default styling
+5. Default finish
+6. Fake realism and filler detail
+
+Each pattern has a test, a reason and what to write instead. Three questions catch what the examples miss: would the phrase fit hundreds of other prompts, what job does the detail do, and is it a stock item standing in for an AI default.
+
+Every hit is quoted. Each hit takes 2 points off the `no_defaults` score. Three or more hits fail the prompt. The rewrite replaces each hit with a camera fact from your brief or taste file, not with another stock item. A hit your brief or taste file asks for by name is not counted.
+
 ## Detection test
 
-A cliche prompt run through the skill's scoring steps. This is a detection test only. It does not show the correction loop below.
+A cliche prompt run through the skill's scoring steps. This is example output, not a recorded run. It does not show the correction loop below.
 
-This run used the fictional Saltmarsh Paper Co. taste file in [`examples/saltmarsh-taste.md`](examples/saltmarsh-taste.md) and the `generic` profile. An agent applied the skill steps itself. No API call.
+The example uses the fictional Saltmarsh Paper Co. taste file in [`examples/saltmarsh-taste.md`](examples/saltmarsh-taste.md) and the `generic` profile. An agent applied the skill steps itself. No API call. The slop hits and the `no_defaults` score were added by applying the updated steps to the same prompt.
 
 **Before**
 
@@ -82,8 +97,15 @@ SCORES
   one_fact        3/10  Stacked facts; "maybe with a Chanel bag or a latte art heart" is either-or
   no_negatives    3/10  "no clutter"
   light_effect    2/10  "soft golden hour glow" is a label, not a visible effect
+  no_defaults     4/10  4 slop hits, so the score is capped at 4 (see below)
   taste_fit       2/10  Pastel pink and beige clash with sea-glass / terracotta / oatmeal; no coastal brief; no plain copy space
-  total 12/50, pass line 35: FAIL (below 5: camera_only, one_fact, no_negatives, light_effect, taste_fit)
+  total 16/60, pass line 42: FAIL (below 5: camera_only, one_fact, no_negatives, light_effect, no_defaults, taste_fit)
+
+SLOP HITS
+  default people:  "aesthetic girl"
+  default settings: "morning routine" flatlay
+  default props:   "latte art heart"
+  default styling: "Chanel bag" (a label, no design)
 
 RULES BROKEN
   - Craft rule 1: "dreamy", "luxury lifestyle", "aesthetic", "vibes", "elevated", "intentional", "because it should feel" are not camera facts
@@ -100,6 +122,8 @@ RULES BROKEN
 ```
 A quiet coastal morning table, photographed from chest height. The horizon sits in the lower third. Overcast light fills the room with almost no shadow and true colors. A pale oatmeal linen cloth covers a low wooden table. One terracotta ceramic cup sits on the cloth and casts a soft edge. A folded sea-glass green napkin rests beside it. Warm cream wall fills the top third of the frame. Fine film grain is visible in the shadows.
 ```
+
+Slop rescan of the rewrite: no hits. The cup is the one hero object the taste file asks for. The person, the bag and the latte art are gone because the brief keeps people small or out of frame.
 
 A second sample prompt (beach wedding backdrop) is in [`examples/sample-prompt.txt`](examples/sample-prompt.txt).
 
@@ -141,7 +165,8 @@ targets/               one profile per image model
 templates/             blank taste file and blank pick log
 examples/              fictional Saltmarsh Paper Co. taste file, sample prompt, sample correction
 docs/METHOD.md         the method
-scripts/sync_skill.py  copies targets/, the templates and the method into the skill folder
+docs/SLOP-DEFAULTS.md  the six slop patterns, their tests and fixes
+scripts/sync_skill.py  copies targets/, the templates, the method and the slop patterns into the skill folder
 tests/                 checks for the skill files and target profiles
 ```
 
@@ -162,10 +187,12 @@ The correction loop is adapted from [emilkowalski/skills learn-taste](https://gi
 - make an existing rule stricter instead of adding a duplicate
 - a hidden comment with the date and the user's words on each written rule
 
-New in this kit: the image-prompt scoring and rewrite, the five craft rules, the target profiles, the append-only pick log that proposes a rule only on a repeat, and the taste file template.
+The slop check in [docs/SLOP-DEFAULTS.md](docs/SLOP-DEFAULTS.md) adapts [heydamir/unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (@heydamir), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Taken from it: the idea of naming slop as signs, each with a test, and several default image choices (generic luxury rooms, filler decor, stacked jewelry, glossy nude makeup, sunglasses indoors, floating props, effect pile-ups), reached through an image-prompt adaptation of that project. Changes: the wording is rewritten, the signs are grouped into six patterns, and each pattern feeds a score and a fail rule. That file keeps its credit and stays an adaptation of CC BY 4.0 material. The rest of the repo is MIT.
+
+New in this kit: the image-prompt scoring and rewrite, the `no_defaults` score and the three-hit fail rule, the five craft rules, the target profiles, the append-only pick log that proposes a rule only on a repeat, and the taste file template.
 
 The target profiles summarize each vendor's public prompting guide. The sources are linked in each profile file.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Millennium Dream Design.
+MIT. See [LICENSE](LICENSE). Copyright (c) 2026 Millennium Dream Design. [docs/SLOP-DEFAULTS.md](docs/SLOP-DEFAULTS.md) also carries the CC BY 4.0 credit above.
