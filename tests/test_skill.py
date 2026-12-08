@@ -5,7 +5,7 @@ import unittest
 
 from tests.helpers import ROOT
 
-SKILL = ROOT / "skill" / "teach-my-taste"
+SKILL = ROOT / "skill" / "unslop-my-image-prompt"
 
 
 class SkillTests(unittest.TestCase):
@@ -14,7 +14,7 @@ class SkillTests(unittest.TestCase):
         m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
         self.assertIsNotNone(m)
         fm = m.group(1)
-        self.assertRegex(fm, r"(?m)^name: teach-my-taste$")
+        self.assertRegex(fm, r"(?m)^name: unslop-my-image-prompt$")
         self.assertRegex(fm, r"(?m)^description: .{80,}")
 
     def test_skill_is_thin(self):

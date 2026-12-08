@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the shared reference files into skill/teach-my-taste/references/.
+"""Copy the shared reference files into skill/unslop-my-image-prompt/references/.
 
 targets/, templates/, docs/METHOD.md and docs/SLOP-DEFAULTS.md live at the repo root. A skill folder has to be self-contained so a plain
 copy into an agent's skills folder works, so it carries its own copies in references/. Run this after editing any of them. A test fails if
@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REFS = ROOT / "skill" / "teach-my-taste" / "references"
+REFS = ROOT / "skill" / "unslop-my-image-prompt" / "references"
 
 
 def mapping():

@@ -3,7 +3,7 @@ import unittest
 
 from tests.helpers import ROOT
 
-SKILL = ROOT / "skill" / "teach-my-taste" / "SKILL.md"
+SKILL = ROOT / "skill" / "unslop-my-image-prompt" / "SKILL.md"
 METHOD = ROOT / "docs" / "METHOD.md"
 LOG = ROOT / "templates" / "PICK-LOG-TEMPLATE.md"
 README = ROOT / "README.md"

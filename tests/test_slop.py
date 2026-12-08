@@ -5,7 +5,7 @@ import unittest
 
 from tests.helpers import ROOT
 
-SKILL = ROOT / "skill" / "teach-my-taste"
+SKILL = ROOT / "skill" / "unslop-my-image-prompt"
 DOC = ROOT / "docs" / "SLOP-DEFAULTS.md"
 COPY = SKILL / "references" / "SLOP-DEFAULTS.md"
 README = ROOT / "README.md"

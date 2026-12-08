@@ -1,9 +1,9 @@
-# teach-my-taste
+# Unslop My Image Prompt
 
-An agent skill that scores image prompts against your taste file, rewrites them for the model you use, and turns your corrections into new rules.
+An agent skill that finds and fixes the generic AI tropes in image prompts, scores each prompt against your taste file, rewrites it for the model you use, and turns your corrections into new rules.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-24292f?style=flat)](LICENSE)
-[![Agent skill](https://img.shields.io/badge/agent-skill-24292f?style=flat)](skill/teach-my-taste/SKILL.md)
+[![Agent skill](https://img.shields.io/badge/agent-skill-24292f?style=flat)](skill/unslop-my-image-prompt/SKILL.md)
 
 A taste file is a markdown document with your palette, light, styling, era and a leave-out list. A target profile holds the wording one image model needs. A slop check flags the choices image models make when a prompt does not decide them. The skill scores a prompt against all three and returns a rewrite ready to paste. When you correct a prompt, it logs the change. The same correction twice becomes a proposed rule. Nothing is written to the taste file until you approve it.
 
@@ -11,20 +11,20 @@ The skill runs on the agent you already use. No API key.
 
 ## Install the skill
 
-Copy `skill/teach-my-taste` into your agent's skills folder. The folder is self-contained.
+Copy `skill/unslop-my-image-prompt` into your agent's skills folder. The folder is self-contained.
 
 ```bash
-git clone https://github.com/stargirlplays/teach-my-taste.git
+git clone https://github.com/stargirlplays/unslop-my-image-prompt.git
 ```
 
 | Agent | Where the folder goes |
 | --- | --- |
-| Claude Code | `~/.claude/skills/teach-my-taste` for every project, or `.claude/skills/teach-my-taste` in one project |
-| Cursor | `.cursor/skills/teach-my-taste` in your project, or `~/.cursor/skills/teach-my-taste` for every project |
-| Codex | `~/.agents/skills/teach-my-taste` for every project, or `.agents/skills/teach-my-taste` in one repo |
-| Grok Bot | Send the bot the link to [`skill/teach-my-taste/SKILL.md`](skill/teach-my-taste/SKILL.md) and ask it to save the skill |
+| Claude Code | `~/.claude/skills/unslop-my-image-prompt` for every project, or `.claude/skills/unslop-my-image-prompt` in one project |
+| Cursor | `.cursor/skills/unslop-my-image-prompt` in your project, or `~/.cursor/skills/unslop-my-image-prompt` for every project |
+| Codex | `~/.agents/skills/unslop-my-image-prompt` for every project, or `.agents/skills/unslop-my-image-prompt` in one repo |
+| Grok Bot | Send the bot the link to [`skill/unslop-my-image-prompt/SKILL.md`](skill/unslop-my-image-prompt/SKILL.md) and ask it to save the skill |
 
-Then ask in your own words, for example: "Check this prompt against my taste file for Midjourney." You can also name it directly: `/teach-my-taste` in Claude Code, `$teach-my-taste` in Codex.
+Then ask in your own words, for example: "Check this prompt against my taste file for Midjourney." You can also name it directly: `/unslop-my-image-prompt` in Claude Code, `$unslop-my-image-prompt` in Codex.
 
 ## Targets
 
@@ -162,7 +162,7 @@ The tests check the skill files and the target profiles. They make no network ca
 ## Repository map
 
 ```
-skill/teach-my-taste/  the agent skill (main product)
+skill/unslop-my-image-prompt/  the agent skill (main product)
 targets/               one profile per image model
 templates/             blank taste file and blank pick log
 examples/              fictional Saltmarsh Paper Co. taste file, sample prompt, sample correction
@@ -190,6 +190,8 @@ The correction loop is adapted from [emilkowalski/skills learn-taste](https://gi
 - a hidden comment with the date and the user's words on each written rule
 
 The slop check in [docs/SLOP-DEFAULTS.md](docs/SLOP-DEFAULTS.md) adapts [heydamir/unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (@heydamir), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Taken from it: the idea of naming slop as signs, each with a test, and several default image choices (generic luxury rooms, filler decor, stacked jewelry, glossy nude makeup, sunglasses indoors, floating props, effect pile-ups), reached through an image-prompt adaptation of that project. Changes: the wording is rewritten, the signs are grouped into six patterns, and each pattern feeds a score and a fail rule. That file keeps its credit and stays an adaptation of CC BY 4.0 material. The rest of the repo is MIT.
+
+The name unslop-my-image-prompt nods to the term "unslop" from heydamir/unslop. This is a separate project.
 
 New in this kit: the image-prompt scoring and rewrite, the `no_defaults` score and the three-hit fail rule, the five craft rules, the target profiles, the append-only pick log that proposes a rule only on a repeat, and the taste file template.
 
